@@ -1,0 +1,147 @@
+// ─────────────────────────────────────────────────────────────
+// TradeOS — Prisma Schema
+// Database: PostgreSQL
+// ─────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Enums ────────────────────────────────────────────────────
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum ChallengeType {
+  ONE_STEP
+  TWO_STEP
+  THREE_STEP
+  INSTANT_FUNDING
+}
+
+enum PayoutFrequency {
+  WEEKLY
+  BIWEEKLY
+  MONTHLY
+  ON_DEMAND
+}
+
+// ── User ─────────────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String                         // bcrypt hash — never expose raw
+  username  String?  @unique
+  fullName  String?
+  role      Role     @default(USER)
+  avatarUrl String?
+
+  // Relations
+  reviews   Review[]
+  bookmarks Bookmark[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+// ── PropFirm ─────────────────────────────────────────────────
+
+model PropFirm {
+  id          String  @id @default(uuid())
+  slug        String  @unique
+  name        String
+  logoUrl     String?
+  websiteUrl  String?
+  description String?
+  country     String?
+
+  // Account sizing (USD)
+  minAccountSize Int?
+  maxAccountSize Int?
+
+  // Challenge rules
+  challengeType   ChallengeType?
+  profitTarget    Decimal?  @db.Decimal(5, 2)  // e.g. 8.00 (%)
+  maxDailyLoss    Decimal?  @db.Decimal(5, 2)  // e.g. 5.00 (%)
+  maxTotalLoss    Decimal?  @db.Decimal(5, 2)  // e.g. 10.00 (%)
+  minTradingDays  Int?
+
+  // Payout
+  profitSplit      Decimal?        @db.Decimal(5, 2)  // e.g. 80.00 (%)
+  payoutFrequency  PayoutFrequency?
+
+  // Fee (USD — for smallest account size)
+  challengeFee Int?
+
+  // Computed / cached aggregates (updated by trigger or service)
+  avgRating    Decimal? @db.Decimal(3, 2)
+  totalReviews Int      @default(0)
+
+  isActive Boolean @default(true)
+
+  // Relations
+  reviews   Review[]
+  bookmarks Bookmark[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([slug])
+  @@index([isActive])
+  @@index([profitSplit(sort: Desc)])
+  @@index([challengeFee(sort: Asc)])
+  @@map("prop_firms")
+}
+
+// ── Review ───────────────────────────────────────────────────
+
+model Review {
+  id         String  @id @default(uuid())
+  rating     Int                               // 1–5
+  title      String?
+  body       String?
+  isVerified Boolean @default(false)           // verified trader badge
+
+  // Relations
+  firm   PropFirm @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  firmId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([firmId, userId])                   // one review per user per firm
+  @@index([firmId])
+  @@index([userId])
+  @@map("reviews")
+}
+
+// ── Bookmark ─────────────────────────────────────────────────
+
+model Bookmark {
+  id String @id @default(uuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  firm   PropFirm @relation(fields: [firmId], references: [id], onDelete: Cascade)
+  firmId String
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, firmId])
+  @@index([userId])
+  @@map("bookmarks")
+}

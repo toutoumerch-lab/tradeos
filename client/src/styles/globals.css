@@ -1,0 +1,163 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme Tokens ────────────────────────────────────────────── */
+/* Dark mode (default) */
+:root,
+html.dark {
+  --bg-app:         #0a0f1e;
+  --bg-card:        #0f1629;
+  --bg-elevated:    #151d36;
+  --bg-hover:       #1c2544;
+  --border:         rgba(28,  37,  68, 0.9);
+  --border-soft:    rgba(28,  37,  68, 0.5);
+  --text-1:         #f1f5f9;
+  --text-2:         #94a3b8;
+  --text-3:         #475569;
+  --sidebar-bg:     #080c19;
+  --topnav-bg:      rgba(8, 12, 25, 0.85);
+  --input-bg:       #0f1629;
+}
+
+/* Light mode */
+html.light {
+  --bg-app:         #f1f5f9;
+  --bg-card:        #ffffff;
+  --bg-elevated:    #f8fafc;
+  --bg-hover:       #e2e8f0;
+  --border:         rgba(226, 232, 240, 1);
+  --border-soft:    rgba(203, 213, 225, 0.6);
+  --text-1:         #0f172a;
+  --text-2:         #475569;
+  --text-3:         #94a3b8;
+  --sidebar-bg:     #ffffff;
+  --topnav-bg:      rgba(255, 255, 255, 0.85);
+  --input-bg:       #f1f5f9;
+}
+
+/* ── Base Reset ──────────────────────────────────────────────── */
+@layer base {
+  html {
+    @apply scroll-smooth;
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-1);
+    @apply font-sans antialiased h-full;
+    font-feature-settings: "cv11", "ss01";
+    transition: background-color 0.25s ease, color 0.15s ease;
+  }
+
+  #root {
+    height: 100%;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar        { @apply w-1.5; }
+  ::-webkit-scrollbar-track  { background: var(--bg-app); }
+  ::-webkit-scrollbar-thumb  { background: var(--border); @apply rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-brand-600; }
+
+  ::selection {
+    @apply bg-brand-500/30 text-white;
+  }
+}
+
+/* ── Layout Utilities ────────────────────────────────────────── */
+@layer components {
+
+  /* === Cards === */
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-soft);
+    @apply rounded-xl shadow-card backdrop-blur-sm;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  }
+  .card-hover {
+    @apply card;
+  }
+  .card-hover:hover {
+    border-color: rgba(50, 128, 244, 0.35);
+    @apply shadow-card-hover -translate-y-px;
+  }
+
+  /* glass-card kept for backward compat */
+  .glass-card       { @apply card; }
+  .glass-card-hover { @apply card-hover; }
+
+  /* === Sidebar nav item === */
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium
+           transition-all duration-150 cursor-pointer select-none;
+    color: var(--text-2);
+  }
+  .nav-item:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-1);
+  }
+  .nav-item.active {
+    @apply bg-brand-500/15 text-brand-400 font-semibold;
+    box-shadow: inset 3px 0 0 0 theme('colors.brand.500');
+  }
+
+  /* === Buttons === */
+  .btn-primary {
+    @apply bg-brand-500 hover:bg-brand-600 text-white font-semibold px-5 py-2.5
+           rounded-lg transition-all duration-200 shadow-glow hover:shadow-glow-lg active:scale-95;
+  }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    @apply font-medium px-5 py-2.5 rounded-lg transition-all duration-200 active:scale-95;
+  }
+  .btn-ghost:hover {
+    border-color: rgba(50, 128, 244, 0.4);
+    color: var(--text-1);
+  }
+
+  /* Icon-only button */
+  .btn-icon {
+    @apply flex items-center justify-center w-9 h-9 rounded-lg transition-all duration-150;
+    color: var(--text-2);
+  }
+  .btn-icon:hover {
+    background-color: var(--bg-hover);
+    color: var(--text-1);
+  }
+
+  /* === Topnav input === */
+  .nav-input {
+    background-color: var(--input-bg);
+    border: 1px solid var(--border-soft);
+    color: var(--text-1);
+    @apply text-sm rounded-lg px-3 py-2 outline-none placeholder:text-[--text-3]
+           transition-all duration-150;
+  }
+  .nav-input:focus {
+    border-color: rgba(50, 128, 244, 0.5);
+    @apply shadow-glow;
+  }
+
+  /* === Badges === */
+  .badge-profit {
+    @apply text-profit bg-profit/10 border border-profit/20 text-xs font-mono font-semibold px-2 py-0.5 rounded-full;
+  }
+  .badge-loss {
+    @apply text-loss bg-loss/10 border border-loss/20 text-xs font-mono font-semibold px-2 py-0.5 rounded-full;
+  }
+
+  /* === Misc === */
+  .section-label {
+    @apply text-xs font-semibold uppercase tracking-widest;
+    color: var(--text-3);
+  }
+  .divider {
+    border-color: var(--border);
+    @apply border-t;
+  }
+}
